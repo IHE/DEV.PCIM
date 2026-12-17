@@ -17,20 +17,16 @@ A work list is in place for review of additional CPs.
 
 ## Process
 
-We are using AsciiDoc to author our CP documents and use a GitHub flow process. Create a PR branch and make your changes and then push and assign Eldon Metz and Tom Kowalczyk as approvers for review. 
+We are using AsciiDoc to author our CP documents and use a GitHub flow process. Create a PR branch and make your changes and then push and assign Eldon Metz and Kurt Elliason as approvers for review.
 
-To generate the HTML format for the docs, use the gen-html.sh or gen-html.bat scripts. The output is found in the output directory in your local workspace at the root of the repo. Note, they are ignored and not saved in the repository.
+## Building
 
-### Linux
+The documents are built into HTML and PDF with the `gen-html.sh` or `gen-html.bat` scripts, which run the Gradle build in `.ci/asciidoc-converter`. A Java Development Kit (JDK 17 or later) is required. The output is written to the `output` directory at the root of the repository; it is ignored by Git and not saved in the repository.
 
-```./gen-html.sh```
-
-### Windows
-
-Double click gen-html.bat or run ```gen-html.bat``` in the command prompt or in PowerShell.
+See [BUILDING.md](BUILDING.md) for prerequisites, script and Gradle commands, and the recommended editor setup.
 
 ## Contributing
 
-Please contact [Eldon Metz](mailto:emetz@innovisionmedical.com)  or [Tom Kowalczyk](mailto:Tom.Kowalczyk@BBraunUSA.com) if you wish to contribute to this profile.
+Please contact [Eldon Metz](mailto:emetz@ctrlmedical.com) or [Kurt Elliason](mailto:kelliason@fifthhorse.com) if you wish to contribute to this profile.
 
 Working Group meetings are held weekly on Thursday's at 11am Central Time.
