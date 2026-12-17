@@ -44,7 +44,7 @@ remain proposed. See <<pcim-oid-registry>> for the catalogue and wire-identifier
 crosswalk.
 ====
 
-Date: November 19, 2026
+Date: December 17, 2026
 
 Author: IHE Devices Technical Committee
 
@@ -66,7 +66,7 @@ This supplement describes changes to the existing technical framework documents.
 
 Amend Section X.X by the following:
 
-Where the amendment adds text, make the added text *+++<u>+++bold underline+++</u>+++*.
+Where the amendment adds text, make the added text *[.underline]#bold underline#*.
 Where the amendment removes text, make the removed text *[.line-through]#bold strikethrough#*.
 When entire new sections are added, introduce with editor's instructions to "`add new text`" or similar, which for readability are not bolded or underlined.
 
@@ -115,6 +115,7 @@ IHE technical documents refer to, and make use of, a number of standards develop
 
 IHE® and the IHE logo are trademarks of the Healthcare Information Management Systems Society in the United States and trademarks of IHE Europe in the European Community. Please refer to the IHE Technical Frameworks General Introduction, Section 10 - https://profiles.ihe.net/GeneralIntro/ch-10.html[Trademark] for information on their use.
 
+[chapter]
 = IHE Technical Frameworks General Introduction Appendices
 
 The https://profiles.ihe.net/GeneralIntro/#3[IHE Technical Framework General Introduction Appendices] are components shared by all of the IHE domain technical frameworks.
@@ -125,6 +126,7 @@ Each technical framework volume contains links to these where appropriate.
 rather, they are appendices to the IHE Technical Frameworks General Introduction located https://profiles.ihe.net/GeneralIntro/index.html[here].
 |===
 
+[chapter]
 = Appendix A -- Actors
 
 |===
@@ -148,6 +150,7 @@ rather, they are appendices to the IHE Technical Frameworks General Introduction
 
 |===
 
+[chapter]
 = Appendix B -- Transactions
 
 The OIDs in this review table identify the specification transactions under the
@@ -178,6 +181,7 @@ and open reconciliation items are retained in <<pcim-oid-crosswalk>>.
 |===
 
 
+[chapter]
 = Appendix D -- Glossary
 
 |===
@@ -323,7 +327,7 @@ Actors which have a required grouping are shown in conjoined boxes (see Section 
 
 
 Table 7.1-1 lists the transactions for each actor directly involved in the PCIM Profile.
-To claim compliance with this profile, an actor shall support all required transactions (labeled "`R`") and may support the optional transactions (labeled "`O`").
+Transactions labeled "`R`" are required for the actor; transactions labeled "`O`" are optional and can be supported at the implementer's discretion.
 
 .PCIM-R0001 {pcim-oid-link-pcim-r0001}
 [pcim_requirement#pcim-r0001]
@@ -395,7 +399,7 @@ This section documents any additional requirements on profile's actors.
 
 Existing actor OID: `{pcim-oid-dpar}` (<<pcim-oid-registry,OID registry>>).
 
-The Device-Patient Association Reporter actor asserts that a given device is associated or disassociated with a specific patient. The reporter may update existing associations. For each such event, the unique Patient ID, Device ID, and timestamp of the beginning of association or end of association shall be reported. If a location is known, it should be included in the report. Each report represents a single device patient association assertion. If the report is validated, the report observation status field shall be marked final, otherwise it shall be marked as requiring validation. 
+The Device-Patient Association Reporter actor asserts that a given device is associated or disassociated with a specific patient. The reporter may update existing associations. Each report represents a single device-patient association assertion and identifies the patient, the device, and the time at which the association began or ended. When the Reporter knows where the association took place, that location gives downstream systems useful context. A report also conveys, through its observation status, whether the assertion has already been validated or still requires validation.
 
 .PCIM-R0002 {pcim-oid-link-pcim-r0002}
 [pcim_requirement#pcim-r0002]
@@ -448,12 +452,37 @@ Association Reporter.
 ====
 ****
 
+.PCIM-R0008 {pcim-oid-link-pcim-r0008}
+[pcim_requirement#pcim-r0008]
+[pcim_req_level=should]
+[pcim_req_type=ihe_profile]
+[pcim_actor=dpar]
+[pcim_transaction=DEV-51]
+[pcim_message=ORU_R01]
+[pcim_segment="PV1-3,PRT-9"]
+[pcim_use_case="uc1_associate_device_patient,uc2_disassociate_device_patient"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Reporter should include the location in each
+association or disassociation report when the location is known.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting PV1-3 and PRT-9 in DEV-51 messages originated by a
+Reporter for which the association location is known.
+====
+****
+
 [[pcim-actor-dpam]]
 ==== 7.1.1.2 Device-Patient Association Manager
 
 Existing actor OID: `{pcim-oid-dpam}` (<<pcim-oid-registry,OID registry>>).
 
-The Device-Patient Association Manager actor collects and persists information on devices currently associated with patients within a defined scope, such as a clinical unit and shall communicate validated associations as event notifications. The system is responsible for resolving conflicts and shall provide an HMI for validating association assertions that require validation and resolving conflicts. 
+The Device-Patient Association Manager actor collects and persists information on devices currently associated with patients within a defined scope, such as a clinical unit. Once the beginning of an association (association) or its end (disassociation) has been validated, the Manager distributes it to interested systems as an event notification. The Manager is also responsible for resolving conflicts between assertions, and both conflict resolution and the validation of assertions that are not yet validated rely on a human user working through a Manager HMI.
 
 .PCIM-R0004 {pcim-oid-link-pcim-r0004}
 [pcim_requirement#pcim-r0004]
@@ -468,14 +497,20 @@ The Device-Patient Association Manager actor collects and persists information o
 ****
 [NORMATIVE]
 ====
-The Device-Patient Association Manager shall communicate validated
-device-patient associations as event notifications.
+The Device-Patient Association Manager shall communicate, as event
+notifications, each validated beginning of a device-patient association
+(association) and each validated end of a device-patient association
+(disassociation), together with validated corrections and wrong-association
+updates to them.
 ====
 
 [VERIFICATION]
 ====
-Verify by inspecting DEV-52 messages originated by the Device-Patient Association
-Manager after association validation.
+Verify by validating an association and a disassociation at the Device-Patient
+Association Manager and confirming that each produces a DEV-52 message with the
+corresponding OBX-5 value from Table A.1.2.5-2, the begin or end time of the
+association, and OBX-11 valued `F` because the association or disassociation has
+been validated.
 ====
 ****
 
@@ -546,7 +581,7 @@ Proposed option OID: `{pcim-oid-option-filtering}` (<<pcim-oid-registry,OID regi
 
 The subscription and filtering option applies to interactions between Device-Patient Association Manager and Device-Patient Association Consumer and specifies that the communication between manager and consumer is a filtered real-time delivery of device-patient association state. 
 [.text-left]
-A Device-Patient Association Consumer that supports this option shall formulate its request in the form described in Section 3.19. 
+A Device-Patient Association Consumer that supports this option requests filtered delivery using the Filter Associations [DEV-19] transaction described in Section 3.19.
 
 .PCIM-R0006 {pcim-oid-link-pcim-r0006}
 [pcim_requirement#pcim-r0006]
@@ -1052,10 +1087,10 @@ The roles in this transaction are defined in the following table and may be play
 |Actor|Role
 
 |Device-Patient Association Reporter
-|The source of the assertion. Identifies the device, the patient, the responsible observer or automated system that is triggering the assertion for the association or disassociation, and the effective time. If the responsible observer verifies at the reporter, the manager does not need to verify. The reporter must record the responsible observer when verification occurs. The reporter must include in the observation the status field that indicates whether the assertion requires validation or is final (already verified).
+|The source of the assertion. Identifies the device, the patient, the responsible observer or automated system that is triggering the assertion for the association or disassociation, and the effective time. If the responsible observer verifies at the reporter, the manager does not need to verify, and the identity of the person who performed that verification travels with the assertion. The observation status conveys whether the assertion still requires validation or is final (already verified).
 
 |Device-Patient Association Manager
-|Establishes or updates the persistent record of the association. The manager must provide a HMI to verify association and disassociation assertions. The manager is also responsible for conflict resolution with the HMI and sending corresponding HL7 ACK error codes at commit or application levels. Note that the HMI need not be constrained to running on the same device as the manager. For example, the HMI may be in the form of a mobile app.
+|Establishes or updates the persistent record of the association. Association and disassociation assertions that are not yet verified are verified by a user through the manager HMI. The manager is also responsible for conflict resolution with the HMI and sending corresponding HL7 ACK error codes at commit or application levels. Note that the HMI need not be constrained to running on the same device as the manager. For example, the HMI may be in the form of a mobile app.
 |===
 
 .PCIM-R0100 {pcim-oid-link-pcim-r0100}
@@ -1168,9 +1203,9 @@ The significant content of the message is the following:
 
 - Confirmed unique identity of patient, preferably derived from an AIDC (Automatic Identification and Data Capture) such as scanning the patient wristband or reading an RFID tag.
 Code used to identify the patient must be chosen so as to be unique at least over the scope of the set of patients seen over all information systems in the institution, such as a Medical Record Number issued by the institution for the patient, or, if available, a national id number.
-The type and issuing entity shall be recorded with the code.
+A code is only meaningful together with its identifier type and the entity that issued it.
 Additional identity codes may be provided at the discretion of the institution.
-Note that any code identifiable with an individual patient must by secured from misuse in accordance with applicable legal and policy procedures. Implementations should account for cases where the patient identity may change as a result of chart corrections. This should trigger the sending of a correction message of the patient identity to the Manager for active associations known to the reporter. This may also trigger the sending of a correction message to the Manager for completed associations.
+Note that any code identifiable with an individual patient must be secured from misuse in accordance with applicable legal and policy procedures. The patient identity known to the Reporter can change as a result of chart corrections; Section 3.51.4.1.3 describes how such changes are reported as corrections for active and completed associations.
 
 .PCIM-R0103 {pcim-oid-link-pcim-r0103}
 [pcim_requirement#pcim-r0103]
@@ -1213,7 +1248,38 @@ On receipt of the message, the manager system checks for valid syntax and that t
 - the device is a member of the set of registered device instances and has no current conflicting association recorded (e.g., a single-patient device has an active association with a different patient)
 - the patient identity provided corresponds to a known person in an appropriate status (e.g., admitted)
 
-After these checks, the Manager records the result and returns an appropriate positive or negative commit-level acknowledgement to the Reporter. If a positive commit-level acknowledgement is sent, an application-level acknowledgement may be sent to the Reporter after the association or disassociation is processed by the Manager (Additional detail on  application acknowledgement semantics is forthcoming). The system design must assure that errors are indicated to the appropriate human user(s) in an effective and timely manner so that action can be taken. In this case, a technical alert should be raised using the ACM profile, the details of this are out of scope for this document. 
+After these checks, the Manager records the result and returns an appropriate positive or negative commit-level acknowledgement to the Reporter. If a positive commit-level acknowledgement is sent, an application-level acknowledgement may be sent to the Reporter after the association or disassociation is processed by the Manager (Additional detail on  application acknowledgement semantics is forthcoming). Errors found during this processing only protect the patient if they reach someone who can act on them.
+
+.PCIM-R0111 {pcim-oid-link-pcim-r0111}
+[pcim_requirement#pcim-r0111]
+[pcim_req_level=shall]
+[pcim_req_type=risk_mitigation]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-51]
+[pcim_use_case="uc1_associate_device_patient,uc2_disassociate_device_patient,uc4_correct_verified_association,uc5_wrong_association"]
+[pcim_verification_method=demonstration]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Manager shall indicate errors detected while
+processing DEV-51 messages to the appropriate human users in an effective and
+timely manner so that action can be taken.
+====
+
+[VERIFICATION]
+====
+Verify by demonstration: submit DEV-51 messages that trigger each of the
+application-level errors listed in this section and confirm that each error is
+presented to the responsible user.
+====
+
+[NOTE]
+====
+A technical alert raised using the IHE ACM Profile is the recommended
+mechanism. The details of ACM integration are out of scope for this profile.
+====
+****
 
 Examples of application level errors that can occur during device patient association processing include the following:
 
@@ -1228,7 +1294,7 @@ If the checks are passed, the Manager establishes a record of the beginning or e
 
 ===== 3.51.4.1.3 Correction Semantics
 
-Corrections should be sent from the Device-Patient Association Reporter to the Device-Patient Association Manager when a key parameter for an existing device association has changed. The considerations around which parameters should initiate corrections may differ for active vs completed associations. 
+A correction is sent from the Device-Patient Association Reporter to the Device-Patient Association Manager when a key parameter for an existing device association has changed. Which parameters initiate a correction differs for active and completed associations, as shown in the tables below. 
 
 **Table 3.51.4.1.3-1: Correctable Parameters for Active Associations**
 [%autowidth]
@@ -1236,10 +1302,10 @@ Corrections should be sent from the Device-Patient Association Reporter to the D
 |Parameter|Semantics
 
 |Begin Time
-|Changes to the begin time of an active association shall trigger a correction.
+|Changes to the begin time of an active association are reported as a correction (see PCIM-R0107).
 
 |Patient ID
-|Changes to the Patient ID should trigger a correction if the human is semantically the same. Otherwise, it is a “Wrong” association and needs to be marked as such. This solves the use-case of patient merges (ADT A40), ID change (e.g., EMPI deduplication ADT A47), unmerge (ADT A43), or contact move (ADT A45).
+|Changes to the Patient ID are reported as a correction when the human is semantically the same (see PCIM-R0108). Otherwise, it is a “Wrong” association and is marked as such (see PCIM-R0109). This solves the use-case of patient merges (ADT A40), ID change (e.g., EMPI deduplication ADT A47), unmerge (ADT A43), or contact move (ADT A45).
 
 |Participant (RO, AUT)
 |Changes to a participant may trigger a correction.
@@ -1255,13 +1321,13 @@ Corrections should be sent from the Device-Patient Association Reporter to the D
 |Parameter|Semantics
 
 |Begin Time
-|Changes to the begin time of a completed association shall trigger a correction.
+|Changes to the begin time of a completed association are reported as a correction (see PCIM-R0107).
 
 |End Time
-|Changes to the end time of a completed association shall trigger a correction.
+|Changes to the end time of a completed association are reported as a correction (see PCIM-R0107).
 
 |Patient ID
-|Changes to the Patient ID should trigger a correction if the human is semantically the same. Otherwise, it is a “Wrong” association and needs to be marked as such. This solves the use-case of patient merges (ADT A40), ID change (e.g., EMPI deduplication ADT A47), unmerge (ADT A43), or contact move (ADT A45).
+|Changes to the Patient ID are reported as a correction when the human is semantically the same (see PCIM-R0108). Otherwise, it is a “Wrong” association and is marked as such (see PCIM-R0109). This solves the use-case of patient merges (ADT A40), ID change (e.g., EMPI deduplication ADT A47), unmerge (ADT A43), or contact move (ADT A45).
 
 |Participant (RO, AUT)
 |Changes to the participants for the dissociation event may trigger a correction. Note, changes to the participants at the time of the beginning association event are not correctable.
@@ -1271,7 +1337,62 @@ Corrections should be sent from the Device-Patient Association Reporter to the D
 
 |===
 
-The device identifier and the association unique instance identifier SHALL NOT be changed in a correction message. All correction messages shall reference the association unique instance identifier from the original message in OBR-29.2.
+.PCIM-R0107 {pcim-oid-link-pcim-r0107}
+[pcim_requirement#pcim-r0107]
+[pcim_req_level=shall]
+[pcim_req_type=tech_feature]
+[pcim_actor=dpar]
+[pcim_transaction=DEV-51]
+[pcim_message=ORU_R01]
+[pcim_segment="OBR-29.2,OBX-11,PRT-11,PRT-12"]
+[pcim_use_case=uc4_correct_verified_association]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Reporter shall send a DEV-51 correction when the
+begin time of an active or completed association changes, or when the end time
+of a completed association changes.
+====
+
+[VERIFICATION]
+====
+Verify by changing the begin time of an active association, and the begin and
+end times of a completed association, at the Reporter and confirming that a
+DEV-51 correction message (OBX-11 valued `C`) carrying the updated time is sent
+for each change.
+====
+****
+
+.PCIM-R0108 {pcim-oid-link-pcim-r0108}
+[pcim_requirement#pcim-r0108]
+[pcim_req_level=should]
+[pcim_req_type=tech_feature]
+[pcim_actor=dpar]
+[pcim_transaction=DEV-51]
+[pcim_message=ORU_R01]
+[pcim_segment="PID-3,OBR-29.2,OBX-11"]
+[pcim_use_case=uc4_correct_verified_association]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When the Patient ID of an active or completed association changes and the
+patient is semantically the same person, the Device-Patient Association Reporter
+should send a DEV-51 correction that carries the updated patient identity.
+====
+
+[VERIFICATION]
+====
+Verify by performing a patient merge or identifier change (for example, ADT A40
+or A47) at the Reporter for a patient with an association and confirming that a
+DEV-51 correction with the updated PID-3 is sent.
+====
+****
+
+A correction updates an existing association rather than creating a new one. The device identifier and the association unique instance identifier from the original message are what tie a correction to the association it updates; the original identifier is carried in OBR-29.2 (Parent).
 
 .PCIM-R0104 {pcim-oid-link-pcim-r0104}
 [pcim_requirement#pcim-r0104]
@@ -1325,7 +1446,33 @@ identifier in a DEV-51 correction message with the original association message.
 
 ===== 3.51.4.1.4 Wrong Semantics
 
-An existing device-patient association should be asserted as "Wrong" from the Device-Patient Association Reporter to the Device-Patient Association Manager whenever either the device or the patient that was reported with the association was wrong. All messages asserting an existing device-patient association as wrong shall reference the association unique instance identifier in OBR-29.2 that was sent in OBR-3 of the original message that asserted the association.
+An existing device-patient association is wrong when either the device or the patient that was reported with it was wrong. The Device-Patient Association Reporter informs the Device-Patient Association Manager by asserting the association as "Wrong". A wrong-association message identifies the association it retracts by the association unique instance identifier that was sent in OBR-3 of the original assertion.
+
+.PCIM-R0109 {pcim-oid-link-pcim-r0109}
+[pcim_requirement#pcim-r0109]
+[pcim_req_level=should]
+[pcim_req_type=risk_mitigation]
+[pcim_actor=dpar]
+[pcim_transaction=DEV-51]
+[pcim_message=ORU_R01]
+[pcim_segment=OBX-11]
+[pcim_use_case=uc5_wrong_association]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Reporter should assert an existing
+device-patient association as wrong whenever the device or the patient reported
+with the association was wrong.
+====
+
+[VERIFICATION]
+====
+Verify by marking an association as wrong at the Reporter and confirming that a
+DEV-51 message with OBX-11 valued `W` is sent for that association.
+====
+****
 
 .PCIM-R0106 {pcim-oid-link-pcim-r0106}
 [pcim_requirement#pcim-r0106]
@@ -1355,7 +1502,33 @@ it matches OBR-3 from the original association message.
 
 A new association with the valid patient may be asserted after the Wrong has been reported.
 
-Note that there are chart correction use cases where the Device-Patient Association Reporter's understanding of the identity of the patient changes but the human who is associated to the device is semantically the same (such as with a patient merge). In these cases, the patient identity change may be handled either by correcting the patient identity for the existing association as described in section 3.51.4.1.3 above or by marking the existing association as wrong and re-asserting the association. The new assertion shall have a new association unique instance identifier in OBR-3 and includes the corrected patient identity.
+Note that there are chart correction use cases where the Device-Patient Association Reporter's understanding of the identity of the patient changes but the human who is associated to the device is semantically the same (such as with a patient merge). In these cases, the patient identity change may be handled either by correcting the patient identity for the existing association as described in section 3.51.4.1.3 above or by marking the existing association as wrong and re-asserting the association. The new assertion includes the corrected patient identity.
+
+.PCIM-R0110 {pcim-oid-link-pcim-r0110}
+[pcim_requirement#pcim-r0110]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpar]
+[pcim_transaction=DEV-51]
+[pcim_message=ORU_R01]
+[pcim_segment=OBR-3]
+[pcim_use_case=uc5_wrong_association]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When the Device-Patient Association Reporter re-asserts an association after
+reporting the original association as wrong, the new assertion shall carry a new
+association unique instance identifier in OBR-3.
+====
+
+[VERIFICATION]
+====
+Verify by marking an association as wrong, re-asserting it, and confirming that
+OBR-3 of the new assertion differs from OBR-3 of the original association.
+====
+****
 
 
 |===
@@ -1381,10 +1554,10 @@ The roles in this transaction are defined in the following table and may be play
 |Actor|Role
 
 |Device-Patient Association Manager
-|Reports confirmed association events to consumers. The manager must provide a HMI to verify association and disassociation assertions from a reporter if required, and once verified it persists the record and reports it to any consumers configured to receive the events in real-time. The manager should support filtering of messages, and may support dynamic filtering requested by the consumer. The manager must send current associations for all devices that the consumer is configured to receive reports for immediately after a connection is established.
+|Reports confirmed association events to consumers. Association and disassociation assertions from a reporter that require verification are verified through the manager HMI; once verified, the manager persists the record and reports it to any consumers configured to receive the events in real-time. The manager can filter the messages it sends to each consumer, and may support dynamic filtering requested by the consumer. When a connection to a consumer is established, the manager first brings that consumer up to date with the current associations for the devices it is configured to receive.
 
 |Device-Patient Association Consumer
-|The receiver of the verified and final association report. The Consumer may optionally initiate a subscription by sending a message with filtering criteria, if any, to the Manager in the form of a HL7 query. The subscription and filter may also be pre-configured in the Manager. The Consumer initially receives current association status followed by updates in real-time on a connection established by the Manager.  When an association report is successfully received, a commit-level accept acknowledgement must be returned to the Manager.
+|The receiver of the verified and final association report. The Consumer may optionally initiate a subscription by sending a message with filtering criteria, if any, to the Manager in the form of a HL7 query. The subscription and filter may also be pre-configured in the Manager. The Consumer initially receives current association status followed by updates in real-time on a connection established by the Manager.  Each association report the Consumer receives is acknowledged to the Manager at the commit level.
 
 |===
 
@@ -1438,6 +1611,31 @@ of a valid DEV-52 message.
 ====
 ****
 
+.PCIM-R0206 {pcim-oid-link-pcim-r0206}
+[pcim_requirement#pcim-r0206]
+[pcim_req_level=should]
+[pcim_req_type=tech_feature]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-52]
+[pcim_message=ORU_R01]
+[pcim_use_case=uc3_filter_devices_for_patient]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Manager should support filtering of the DEV-52
+messages sent to each Device-Patient Association Consumer according to filter
+criteria pre-configured for that Consumer.
+====
+
+[VERIFICATION]
+====
+Verify by configuring filter criteria for a Consumer at the Manager and
+confirming that only matching DEV-52 messages are delivered to that Consumer.
+====
+****
+
 === 3.52.3 Referenced Standards
 
 HL7 2.6 Chapters 2, 3, 5 and 7
@@ -1460,7 +1658,7 @@ consumer -> manager : Commit Level Acknowledgement
 
 This is an HL7 Version 2 message giving details of the association being reported. The message reports an association between one device and one patient.
 
-The manager must send this message to all configured Consumer instances with matching filter criteria.
+A Manager can serve multiple Consumer instances, each configured with its own filter criteria.
 
 .PCIM-R0202 {pcim-oid-link-pcim-r0202}
 [pcim_requirement#pcim-r0202]
@@ -1499,7 +1697,7 @@ The significant content of the message is the following:
 Code used to identify the patient must be chosen so as to be unique at least over the scope of the set of patients seen over all information systems in the institution, such as a Medical Record Number issued by the institution for the patient, or, if available, a national id number.
 The type and issuing entity shall be recorded with the code.
 Additional identity codes may be provided at the discretion of the institution.
-Note that any code identifiable with an individual patient must by secured from misuse in accordance with applicable legal and policy procedures.
+Note that any code identifiable with an individual patient must be secured from misuse in accordance with applicable legal and policy procedures.
 - Unique identity of Device.
 This again is determined by site considerations.
 It is preferable to use a universally unique identification of the individual instance of the device, such as an IEEE EUI-64 or a Unique Device Identifier such as one produced in accordance with the US FDA (or other regulatory agency) UDI standards.
@@ -1517,7 +1715,7 @@ On receipt of the message, the Consumer parses and extracts the association deta
 
 ===== 3.52.4.1.3 Correction Semantics
 
-Correction reports must be sent from the Device-Patient Association Manager to Device-Patient Association Consumers when they are validated. See table 3.51.4.1.3-1 and table 3.51.4.1.3-2 for correctable parameters that may be reported for active and completed associations.
+Corrections asserted by a Reporter through DEV-51 are validated at the Device-Patient Association Manager before they are distributed to Device-Patient Association Consumers. See table 3.51.4.1.3-1 and table 3.51.4.1.3-2 for the correctable parameters that can be reported for active and completed associations.
 
 .PCIM-R0203 {pcim-oid-link-pcim-r0203}
 [pcim_requirement#pcim-r0203]
@@ -1545,7 +1743,34 @@ corresponding DEV-52 correction report is sent to applicable Consumers.
 
 ===== 3.52.4.1.4 Wrong Semantics
 
-An existing device-patient association should be reported as "Wrong" from the Device-Patient Association Manager to the Device-Patient Association Consumer whenever either the device or the patient that was reported with the association was wrong. All messages reporting an existing device-patient association as wrong shall reference the association unique instance identifier in OBR-29.2 that was sent in OBR-3 of the original message that reported the association.
+An existing device-patient association is wrong when either the device or the patient that was reported with it was wrong. The Device-Patient Association Manager informs Device-Patient Association Consumers by reporting the association as "Wrong". A wrong-association report identifies the association it retracts by the association unique instance identifier that was sent in OBR-3 of the original report.
+
+.PCIM-R0207 {pcim-oid-link-pcim-r0207}
+[pcim_requirement#pcim-r0207]
+[pcim_req_level=should]
+[pcim_req_type=risk_mitigation]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-52]
+[pcim_message=ORU_R01]
+[pcim_segment=OBX-11]
+[pcim_use_case=uc5_wrong_association]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Manager should report an existing
+device-patient association as wrong to Device-Patient Association Consumers
+whenever the device or the patient reported with the association was wrong.
+====
+
+[VERIFICATION]
+====
+Verify by having a wrong-association assertion validated at the Manager and
+confirming that a DEV-52 message with OBX-11 valued `W` is sent to applicable
+Consumers.
+====
+****
 
 .PCIM-R0204 {pcim-oid-link-pcim-r0204}
 [pcim_requirement#pcim-r0204]
@@ -1573,7 +1798,32 @@ it matches OBR-3 from the original association message.
 ====
 ****
 
-When a device-patient association is reported to be "Wrong", any device data that was reported for that device-patient association should also be deleted or flagged for review in any consumers that are using the device-patient association to file received device data to the patient. Device-Patient Association Consumers that are also device data reporter actors shall stop including the wrong patient identifier in outgoing messages as soon as it receives the Wrong association report.
+When a device-patient association is reported to be "Wrong", any device data that a consumer filed to the patient using that device-patient association is suspect. A Device-Patient Association Consumer that is also a device data reporter actor could otherwise continue to propagate the wrong patient identifier in its outgoing device data messages.
+
+.PCIM-R0208 {pcim-oid-link-pcim-r0208}
+[pcim_requirement#pcim-r0208]
+[pcim_req_level=should]
+[pcim_req_type=risk_mitigation]
+[pcim_actor=dpac]
+[pcim_transaction=DEV-52]
+[pcim_use_case=uc5_wrong_association]
+[pcim_verification_method=demonstration]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+A Device-Patient Association Consumer that uses device-patient associations to
+file received device data to the patient should delete or flag for review any
+device data that was filed using an association reported as wrong.
+====
+
+[VERIFICATION]
+====
+Verify by filing device data under an association at the Consumer, sending a
+DEV-52 wrong-association report for it, and confirming that the filed data is
+deleted or flagged for review.
+====
+****
 
 .PCIM-R0205 {pcim-oid-link-pcim-r0205}
 [pcim_requirement#pcim-r0205]
@@ -1613,7 +1863,7 @@ Proposed specification transaction OID: `{pcim-oid-dev-19}` (<<pcim-oid-registry
 
 This transaction is used by a Device Patient Association Consumer to access filtered device-patient association information held by a Device Patient Association Manager.
 
-As stated previously, the DEV-19 transaction is optional. If the message is accepted by the Device-Patient Association Manager, the accept acknowledgement shall contain the value CA in MSA-1. 
+As stated previously, the DEV-19 transaction is optional. The Device-Patient Association Manager signals whether it accepted a DEV-19 request through the acknowledgement code in MSA-1.
 
 .PCIM-R0300 {pcim-oid-link-pcim-r0300}
 [pcim_requirement#pcim-r0300]
@@ -1641,7 +1891,7 @@ accepted DEV-19 message.
 ====
 ****
 
-If this message is not supported, MSA-1 shall contain the value CR, ERR-3 (HL7 Error Code) shall contain the value 200 (Unsupported Message Type), and ERR-4 (Severity) shall contain the value E. If the transaction is not supported, and the network connection between the Device-Patient Association Manager and Device-Patient Association Consumer is lost, the Device-Patient Association Manager shall send DEV-52 messages for all current Device-Patient associations to the Device-Patient Association Consumer when network connectivity is restored. This ensures the Device-Patient Association Consumer has the current association state.
+A Manager that does not support DEV-19 rejects the request as an unsupported message type, using MSA-1, ERR-3 (HL7 Error Code), and ERR-4 (Severity). Without a DEV-19 subscription, the Device-Patient Association Consumer depends on the Manager's pre-configured reporting, including after a loss of the network connection between the two actors, to obtain the current association state.
 
 .PCIM-R0301 {pcim-oid-link-pcim-r0301}
 [pcim_requirement#pcim-r0301]
@@ -1754,7 +2004,35 @@ The Device-Patient Association Manager is responsible for collecting, formatting
 
 ==== 3.19.4.2 Filter Associations Response
 
-The response is a commit-level acknowledgement. If the request is ill-formed (incorrect syntax or impossible query specification), an indication of the nature of the error should be returned.
+The response is a commit-level acknowledgement. A request can be ill-formed because of incorrect syntax or an impossible query specification.
+
+.PCIM-R0306 {pcim-oid-link-pcim-r0306}
+[pcim_requirement#pcim-r0306]
+[pcim_req_level=should]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-19]
+[pcim_option=subscription_filtering]
+[pcim_message=ACK]
+[pcim_segment="MSA-1,ERR-3"]
+[pcim_use_case=uc3_filter_devices_for_patient]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When a DEV-19 request is ill-formed (incorrect syntax or impossible query
+specification), the Device-Patient Association Manager should return an
+indication of the nature of the error in the commit-level acknowledgement.
+====
+
+[VERIFICATION]
+====
+Verify by sending a syntactically invalid DEV-19 request and a request with an
+impossible query specification, and inspecting MSA-1 and the ERR segment of each
+acknowledgement.
+====
+****
 
 ===== 3.19.4.2.1 Trigger Events
 
@@ -1812,8 +2090,31 @@ that device d1 was connected to patient p1 starting at t1 and ending at t2), the
 
 Communicate and Report Association messages for DEV-51 and DEV-52 transactions, respectively, use the same structure, with the following differences that pertain to DEV-52:
 
-  . A report must always have a OBX-11 status that is not "R" (requires validation)
+  . A report always carries a validated status in OBX-11; the "R" (requires validation) status occurs only in DEV-51 (see PCIM-R0408)
   . A report may contain an additional participant segment of the responsible observer (human) that validated the association using the Manager HMI 
+
+.PCIM-R0408 {pcim-oid-link-pcim-r0408}
+[pcim_requirement#pcim-r0408]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-52]
+[pcim_message=ORU_R01]
+[pcim_segment=OBX-11]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+DEV-52 messages shall not contain the value `R` (requires validation) in OBX-11.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting OBX-11 in DEV-52 messages originated by the Manager,
+including reports that result from assertions received with OBX-11 valued `R`.
+====
+****
 
 === A.1.1 Message Structure
 
@@ -1905,7 +2206,7 @@ l|}
 
 |===
 
-MSH, SFT, and UAC Segments follow the specifications for [PCD-01] in DEV TF-2 Appendix B.1, except that in the MSH segment, MSH-21 is valued “IHE_DEV_051^IHE PCD\^1.3.6.1.4.1.19376.1.6.1.51.1^ISO” to identify it as a Communicate Device-Patient Association or “IHE_DEV_052^IHE PCD\^1.3.6.1.4.1.19376.1.6.1.52.1^ISO” to identify it as a Report Device-Patient Association. In the context of this specification, the message is constrained to reporting association(s) for a single patient and device. 
+MSH, SFT, and UAC Segments follow the specifications for [PCD-01] in DEV TF-2 Appendix B.1, except that in the MSH segment, MSH-21 is valued “IHE_DEV_051^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.51.1^ISO” to identify it as a Communicate Device-Patient Association or “IHE_DEV_052^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.52.1^ISO” to identify it as a Report Device-Patient Association. In the context of this specification, the message is constrained to reporting association(s) for a single patient and device. 
 
 .PCIM-R0400 {pcim-oid-link-pcim-r0400}
 [pcim_requirement#pcim-r0400]
@@ -1926,7 +2227,13 @@ profile identifier for the transaction.
 
 [VERIFICATION]
 ====
-Verify by inspecting MSH-21 in DEV-51 and DEV-52 ORU_R01 messages.
+Verify by inspecting MSH-21 in DEV-51 and DEV-52 ORU_R01 messages (see Section
+A.1.1 and Table A.1.2.1-1) and confirming that:
+
+* DEV-51 messages carry
+`+IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO+`;
+* DEV-52 messages carry
+`+IHE_DEV_052^IHE PCD^1.3.6.1.4.1.19376.1.6.4.52.1^ISO+`.
 ====
 ****
 
@@ -1967,17 +2274,17 @@ Since this message is effectively an unsolicited observation report, the content
 | 15
 | ID
 | R
-| Accept Acknowledgement Type - This must be set to "AL" and is returned on the same connection as the initiating message.
+| Accept Acknowledgement Type - Set to "AL" (see PCIM-R0402). The accept acknowledgement is returned on the same connection as the initiating message.
 
 | 16
 | ID
 | R
-| Application Acknowledgement Type – Set to AL, NE or ER. See IHE PCD TF Vol 2 Table 3.3.4.4.1-1 for description of possible values and their meaning.
+| Application Acknowledgement Type – Set to AL, NE or ER (see PCIM-R0407). See IHE PCD TF Vol 2 Table 3.3.4.4.1-1 for description of possible values and their meaning.
 
 | 21
 | EI
 | R
-| Message Profile Identifier - Value set to "IHE_DEV_051^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.51.1^ISO"
+| Message Profile Identifier - Value set to "IHE_DEV_051^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.51.1^ISO" for DEV-51 and "IHE_DEV_052^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.52.1^ISO" for DEV-52 (see PCIM-R0400).
 
 |===
 
@@ -2003,11 +2310,34 @@ Verify by inspecting MSH-15 in DEV-51 and DEV-52 ORU_R01 messages.
 ====
 ****
 
+.PCIM-R0407 {pcim-oid-link-pcim-r0407}
+[pcim_requirement#pcim-r0407]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment=MSH-16]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+MSH-16 in DEV-51 and DEV-52 messages shall be set to `AL`, `NE`, or `ER`.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting MSH-16 in DEV-51 and DEV-52 ORU_R01 messages and confirming
+that the value is `AL`, `NE`, or `ER`. See IHE PCD TF-2 Table 3.3.4.4.1-1 for the
+meaning of each value.
+====
+****
+
 ==== A.1.2.2 PID -- Patient Identification
 
-In order to assert an association between a patient and a device, the PID segment is required.
-It identifies the patient who is associated to the device.
-The Patient Identifier List must contain an identifier that is unique for all patients within the scope of the system.
+The PID segment carries the identity of the patient who is associated to the device, without which an association cannot be asserted.
+An association is only as reliable as the patient identity it carries, so the Patient Identifier List needs to distinguish the patient from every other patient within the scope of the system.
 By default, if an identifier on the list is identified as a medical record number, it is used (PID-3.5 Identifier Type code valued as "`MR`").
 There may be multiple identifiers in the list, and implementers may choose to allow a different identifier than the medical record number to be used as a configuration option.
 
@@ -2103,7 +2433,7 @@ In this profile, the PV1 segment is used to convey patient location information 
 
 This segment serves as a wrapper for an association observation.
 It gives the association message a unique identifier in the Filler Order Number OBR-3.
-This is a required field: it acts as an association object instance identifier for tracking is used for tracking messages from all sources in the overall configuration of systems, so it must be constrained by some method of generation that assures that duplicate identifiers between sources are not possible.
+This identifier acts as the association object instance identifier used for tracking messages from all sources in the overall configuration of systems, so the method used to generate it is what keeps identifiers from different sources from colliding.
 It gives the timestamp of the earliest participant involvement (OBR-7) and the latest participant involvement (OBR-8).
 
 .PCIM-R0405 {pcim-oid-link-pcim-r0405}
@@ -2144,7 +2474,7 @@ confirming uniqueness across message sources.
 | 3
 | EI
 | R
-| Unique instance identifier for the association event. Must be constrained during generation to ensure duplicate identifiers between sources are not possible. See Appendix B.7 OBR - Observation Request Segment OBR-3 Filler Order Number for additional details.
+| Unique instance identifier for the association event (see PCIM-R0405). See Appendix B.7 OBR - Observation Request Segment OBR-3 Filler Order Number for additional details.
 
 | 4
 | CE
@@ -2168,7 +2498,7 @@ confirming uniqueness across message sources.
 
 |===
 
-The OBR shall also include the timestamp of the earliest participant involvement (OBR-7) and latest participant involvement (OBR-8) for an association or disassociation event report. 
+OBR-7 and OBR-8 summarize the timing of an association or disassociation event report as the earliest and latest participant involvement.
 Each report consists of two or more Participation Information Segments (PRT) and each may have timestamps for their involvement in PRT-11 and/or PRT-12. 
 OBR-7 and OBR-8 conveys the range of time of all participants. See Table A.1.2.6-3 and Table A.1.2.6-4 for definitions of the timestamp semantics in PRT-11 and PRT-12. 
 The logic for filling in the timestamp values for OBR-7 and OBR-8 is to examine the PRT segments that will be sent out in the report and set OBR-7 to the earliest timestamp value and OBR-8 to the latest timestamp value. OBR-7 and 8 may contain the same timestamp.
@@ -2285,6 +2615,32 @@ Can only be changed with a corrected association record.
 
 |===
 
+.PCIM-R0409 {pcim-oid-link-pcim-r0409}
+[pcim_requirement#pcim-r0409]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment=OBX-11]
+[pcim_use_case="uc1_associate_device_patient,uc2_disassociate_device_patient,uc4_correct_verified_association,uc5_wrong_association"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+OBX-11 in DEV-51 and DEV-52 messages shall contain one of the values `C`, `F`,
+`R`, or `W` defined in Table A.1.2.5-3.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting OBX-11 in DEV-51 and DEV-52 messages and confirming that
+each value is defined in Table A.1.2.5-3. PCIM-R0408 further excludes `R` from
+DEV-52 messages.
+====
+****
+
 ==== A.1.2.6 PRT -- Participation (Observation Participation)
 
 This segment conveys information about persons and/or devices and systems that participated in the association, ancillary to the patient and device that are its subjects.
@@ -2296,109 +2652,134 @@ For example:
 * A reporter system sending a non-validated assertion
 * The device itself, if the patient ID is entered directly onto the device
 
-**Table A.1.2.6-1: PRT Fields**+++<table>++++++<colgroup>++++++<col style="width: 8%">++++++</col>+++
-+++<col style="width: 8%">++++++</col>+++
-+++<col style="width: 8%">++++++</col>+++
-+++<col style="width: 7%">++++++</col>+++
-+++<col style="width: 67%">++++++</col>++++++</colgroup>+++
-+++<thead>++++++<tr class="header">++++++<th>++++++<strong>+++SEQ+++</strong>++++++</th>+++
-+++<th>++++++<strong>+++DT+++</strong>++++++</th>+++
-+++<th>++++++<strong>+++OPT+++</strong>++++++</th>+++
-+++<th>++++++<strong>+++RP+++</strong>++++++</th>+++
-+++<th>++++++<strong>+++Description+++</strong>++++++</th>++++++</tr>++++++</thead>+++
-+++<tbody>++++++<tr class="odd">++++++<td>+++2+++</td>+++
-+++<td>+++ID+++</td>+++
-+++<td>+++R+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Action Code. Always value to UC (unchanged).+++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++4+++</td>+++
-+++<td>+++CWE+++</td>+++
-+++<td>+++R+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participation. Includes Participation Code, Text and Name of Coding System. See table A.1.2.6-2 for details for code in PRT 4.1. PRT 4.2 shall be set to the same value as PRT 4.1. PRT 4.3 must be set to _HL70912_.+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++5+++</td>+++
-+++<td>+++XCN+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Y+++</td>+++
-+++<td>+++Participation Person. If a person is the participant in this
-association message, his or her ID and name appear here.+++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++9+++</td>+++
-+++<td>+++PL+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Y+++</td>+++
-+++<td>+++Participant Location. Location where association was asserted or
-observed.+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++10+++</td>+++
-+++<td>+++EI+++</td>+++
-+++<td>+++C+++</td>+++
-+++<td>+++Y+++</td>+++
-+++<td>++++++<p>+++Participation Device.+++</p>+++
-+++<p>+++If a device is the initiator of this association record (PRT-4 =
-AUT), its ID appears here. Format is the same as in existing IHE PCD
-profiles and will match PRT-10 of device-as-subject PRT segment of this
-message, provided that the device associated with the patient and the
-device reporting the participation are one and the same (e.g., patient
-admitted on this monitor).+++</p>+++
-+++<p>+++If this PRT segment identifies this device as the subject of the
-association (PRT-4 = EQUIP), its ID appears here. Note -- Prior to HL7
-2.7, this would have appeared in OBX-18.+++</p>++++++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++11+++</td>+++
-+++<td>+++DTM+++</td>+++
-+++<td>+++C+++</td>+++
-+++<td>++++++</td>+++
-+++<td>++++++<p>+++Participation Begin Date/Time (arrival time).+++</p>+++
-+++<p>+++Refer to Table A.1.2.6-3.+++</a>++++++</p>++++++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++12+++</td>+++
-+++<td>+++DTM+++</td>+++
-+++<td>+++C+++</td>+++
-+++<td>++++++</td>+++
-+++<td>++++++<p>+++Participation End Date/Time (departure time).+++</p>+++
-+++<p>+++Refer to Table A.1.2.6-4.+++</p>++++++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++13+++</td>+++
-+++<td>+++CWE+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participation Qualitative Duration. Not used in this profile.+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++14+++</td>+++
-+++<td>+++XAD+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participation Address+++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++15+++</td>+++
-+++<td>+++XTN+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Telecommunication Address+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++16+++</td>+++
-+++<td>+++EI+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Device Identifier. From UDI, should be present if
-known. See discussion below.+++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++17+++</td>+++
-+++<td>+++DTM+++</td>+++
-+++<td>++++++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Device Manufacture Date. From UDI, should be present
-if known.+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++18+++</td>+++
-+++<td>+++DTM+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Device Expiry Date. Not normally applicable in this
-profile.+++</td>++++++</tr>+++
-+++<tr class="even">++++++<td>+++19+++</td>+++
-+++<td>+++ST+++</td>+++
-+++<td>+++O+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Device Lot Number. Not normally applicable in this
-profile.+++</td>++++++</tr>+++
-+++<tr class="odd">++++++<td>+++20+++</td>+++
-+++<td>+++ST+++</td>+++
-+++<td>+++C+++</td>+++
-+++<td>++++++</td>+++
-+++<td>+++Participant Device Serial Number. From UDI, should be present if
-known.+++</td>++++++</tr>++++++</tbody>++++++</table>+++
+**Table A.1.2.6-1: PRT Fields**
+
+[cols="8,8,8,7,67",options="header"]
+|===
+|*SEQ* |*DT* |*OPT* |*RP* |*Description*
+
+|2
+|ID
+|R
+|
+|Action Code. Always value to UC (unchanged).
+
+|4
+|CWE
+|R
+|
+|Participation. Includes Participation Code, Text and Name of Coding System. See table A.1.2.6-2 for details for code in PRT 4.1. PRT 4.2 repeats PRT 4.1 and PRT 4.3 identifies table _HL70912_ (see PCIM-R0412).
+
+|5
+|XCN
+|
+|Y
+|Participation Person. If a person is the participant in this association message, his or her ID and name appear here.
+
+|9
+|PL
+|
+|Y
+|Participant Location. Location where association was asserted or observed.
+
+|10
+|EI
+|C
+|Y
+a|Participation Device.
+
+If a device is the initiator of this association record (PRT-4 = AUT), its ID appears here. Format is the same as in existing IHE PCD profiles and will match PRT-10 of device-as-subject PRT segment of this message, provided that the device associated with the patient and the device reporting the participation are one and the same (e.g., patient admitted on this monitor).
+
+If this PRT segment identifies this device as the subject of the association (PRT-4 = EQUIP), its ID appears here. Note -- Prior to HL7 2.7, this would have appeared in OBX-18.
+
+|11
+|DTM
+|C
+|
+a|Participation Begin Date/Time (arrival time).
+
+Refer to Table A.1.2.6-3.
+
+|12
+|DTM
+|C
+|
+a|Participation End Date/Time (departure time).
+
+Refer to Table A.1.2.6-4.
+
+|13
+|CWE
+|O
+|
+|Participation Qualitative Duration. Not used in this profile.
+
+|14
+|XAD
+|O
+|
+|Participation Address
+
+|15
+|XTN
+|O
+|
+|Participant Telecommunication Address
+
+|16
+|EI
+|O
+|
+|Participant Device Identifier. From UDI, should be present if known. See discussion below.
+
+|17
+|DTM
+|
+|
+|Participant Device Manufacture Date. From UDI, should be present if known.
+
+|18
+|DTM
+|O
+|
+|Participant Device Expiry Date. Not normally applicable in this profile.
+
+|19
+|ST
+|O
+|
+|Participant Device Lot Number. Not normally applicable in this profile.
+
+|20
+|ST
+|C
+|
+|Participant Device Serial Number. From UDI, should be present if known.
+
+|===
+
+.PCIM-R0412 {pcim-oid-link-pcim-r0412}
+[pcim_requirement#pcim-r0412]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment=PRT-4]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+In DEV-51 and DEV-52 messages, PRT-4.2 shall contain the same value as PRT-4.1,
+and PRT-4.3 shall contain `HL70912`.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting PRT-4 in every PRT segment of DEV-51 and DEV-52 messages.
+====
+****
 
 **Table A.1.2.6-2: PRT-4 Values**
 
@@ -2415,8 +2796,62 @@ known.+++</td>++++++</tr>++++++</tbody>++++++</table>+++
 
 | RO
 | Responsible Observer
-| The participant (nurse, etc.) observes an already asserted association as a prelude to adjusting, validating, or marking in error. A RO PRT segment shall be included in a DEV-52 if the DEV-51 is validated at the manager. Association or Disassociation assertion messages with OBX-11 values of 'C', 'D' and 'W' shall always be validated by a RO using the Manager HMI and thus the RO PRT segment must be included in the resulting DEV-52.
+| The participant (nurse, etc.) observes an already asserted association as a prelude to adjusting, validating, or marking in error. When a DEV-51 assertion is validated at the manager, the RO participant is the user who validated it through the Manager HMI (see PCIM-R0410 and PCIM-R0411).
 |===
+
+.PCIM-R0410 {pcim-oid-link-pcim-r0410}
+[pcim_requirement#pcim-r0410]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-52]
+[pcim_message=ORU_R01]
+[pcim_segment=PRT-4]
+[pcim_use_case="uc1_associate_device_patient,uc2_disassociate_device_patient,uc4_correct_verified_association,uc5_wrong_association"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When a DEV-51 assertion is validated at the Device-Patient Association Manager,
+the resulting DEV-52 message shall include a PRT segment with PRT-4 valued `RO`
+that identifies the validating user.
+====
+
+[VERIFICATION]
+====
+Verify by validating a DEV-51 assertion received with OBX-11 valued `R` at the
+Manager HMI and inspecting the PRT segments of the resulting DEV-52 message.
+====
+****
+
+.PCIM-R0411 {pcim-oid-link-pcim-r0411}
+[pcim_requirement#pcim-r0411]
+[pcim_req_level=shall]
+[pcim_req_type=risk_mitigation]
+[pcim_actor=dpam]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment="OBX-11,PRT-4"]
+[pcim_use_case="uc4_correct_verified_association,uc5_wrong_association"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Manager shall require validation by a
+responsible observer using the Manager HMI for DEV-51 assertions with OBX-11
+valued `C` or `W`, and shall include the RO PRT segment in the resulting DEV-52
+message.
+====
+
+[VERIFICATION]
+====
+Verify by sending DEV-51 correction (`C`) and wrong (`W`) assertions to the
+Manager and confirming that each is held for validation at the Manager HMI and
+that the resulting DEV-52 message includes a PRT segment with PRT-4 valued `RO`.
+====
+****
 
 *PRT-10 Participation Device (EI)*
 
@@ -2432,11 +2867,35 @@ See DEV TF-2 Appendix B.10.2 for details of how the PRT segment should be used f
 *Definition*: Identifier for the device participating.
 This may reflect an unstructured or a structured identifier such as FDA UDI, RFID, IEEE EUI-64 identifiers, or bar codes.
 
-If this attribute repeats, all instances must represent the same device.
+When this attribute repeats, the repetitions are alternative identifiers for one device.
+
+.PCIM-R0414 {pcim-oid-link-pcim-r0414}
+[pcim_requirement#pcim-r0414]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment=PRT-10]
+[pcim_verification_method=inspection]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When PRT-10 repeats in a DEV-51 or DEV-52 message, all repetitions shall
+identify the same device.
+====
+
+[VERIFICATION]
+====
+Verify by inspecting DEV-51 and DEV-52 messages with repeating PRT-10 values
+and confirming that each repetition identifies the same device.
+====
+****
 
 *Condition*: At least one of the Participation Person, Participation Organization, Participation Location, or Participation Device fields must be valued.
 
-If this field contains an FDA UDI, it shall contain the entire Human Readable Form of the UDI.
+The examples below show an FDA UDI conveyed in its entire Human Readable Form.
 For example, a GS1-based UDI would be represented as follows:
 
 |(01)00643169001763(17)160712(21)21A11F4855{caret}{caret}2.16.840.1.113883.3.3719{caret}ISO|
@@ -2445,9 +2904,8 @@ A HIBCC-based example would be represented as follows:
 
 |+H123PARTNO1234567890120/$$420020216LOT123456789012345/SXYZ4567890123 45678/16D20130202C{caret}{caret}2.16.840.1.113883.3.3719{caret}ISO
 
-The identifier root shall be the OID assigned to UDI.
-For example, for FDA UDIs the root shall be 2.16.840.1.113883.3.3719, and the extension shall be the Human Readable Form appropriate for the style of content.
-When captured as a simple string, the string shall be the Human Readable Form appropriate for the style of content.
+In these examples the identifier root is the OID assigned to FDA UDIs, 2.16.840.1.113883.3.3719, and the extension is the Human Readable Form appropriate for the style of content.
+When a UDI is captured as a simple string, the string is likewise the Human Readable Form appropriate for the style of content.
 The content style can be determined from the leading characters of the content:
 
 UDIs beginning with:
@@ -2462,9 +2920,60 @@ UDIs beginning with:
 
 NOTE: If "`&`" is used in the UDI while one of the delimiters in MSH.2 includes "`&`" as well, it must be properly escaped per Chapter 2.7 of the HL7 Specification.
 
+.PCIM-R0413 {pcim-oid-link-pcim-r0413}
+[pcim_requirement#pcim-r0413]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment=PRT-10]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When PRT-10 in a DEV-51 or DEV-52 message contains an FDA UDI, it shall contain
+the entire Human Readable Form of the UDI appropriate for the style of content.
+When the UDI is conveyed as an entity identifier, the identifier root shall be
+the OID assigned to UDI (2.16.840.1.113883.3.3719 for FDA UDIs).
+====
+
+[VERIFICATION]
+====
+Verify by inspecting PRT-10 in DEV-51 and DEV-52 messages that carry a UDI and
+confirming the complete Human Readable Form and the UDI OID root.
+====
+****
+
 The exchange of UDI sub-elements in PRT-16 through PRT-21 is not required when the full UDI string is provided in PRT.10.
 
-When a UDI is provided and sub-elements are also provided, then for those sub-elements that are valued, the content must match the content encoded in the UDI if it is encoded within the UDI.
+UDI sub-elements in PRT-16 through PRT-21 can also be provided alongside the full UDI.
+
+.PCIM-R0415 {pcim-oid-link-pcim-r0415}
+[pcim_requirement#pcim-r0415]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor="dpar,dpam"]
+[pcim_transaction="DEV-51,DEV-52"]
+[pcim_message=ORU_R01]
+[pcim_segment="PRT-10,PRT-16,PRT-17,PRT-18,PRT-19,PRT-20,PRT-21"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When a UDI is provided in PRT-10 and UDI sub-elements are also valued in PRT-16
+through PRT-21, each valued sub-element shall match the corresponding content
+encoded in the UDI, where that content is encoded within the UDI.
+====
+
+[VERIFICATION]
+====
+Verify by comparing valued PRT-16 through PRT-21 sub-elements with the UDI in
+PRT-10 of the same PRT segment.
+====
+****
 
 CAUTION: The UDI may contain personally identifying information in the form of the device serial number which may be used to link to other information on a patient.
 Standard practice for exchanging potentially identifying content should be exercised when exchanging UDIs which contain a serial number.
@@ -2584,7 +3093,33 @@ Example: |00643169001763{caret}{caret}2.51.1.1{caret}ISO|
 
 |===
 
-The list of error codes that can occur during the processing of DEV-51 messages are listed below. The application acknowledgement sent by the Device-Patient Association Manager should contain the Code and Text in ERR-5.1 and ERR-5.2 respectively. ERR-5.9 can also be used to contain additional text related to the error.
+The list of error codes that can occur during the processing of DEV-51 messages are listed below. The application acknowledgement sent by the Device-Patient Association Manager conveys these codes in ERR-5. ERR-5.9 can also be used to contain additional text related to the error.
+
+.PCIM-R0416 {pcim-oid-link-pcim-r0416}
+[pcim_requirement#pcim-r0416]
+[pcim_req_level=should]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpam]
+[pcim_transaction=DEV-51]
+[pcim_message=ACK]
+[pcim_segment="ERR-5.1,ERR-5.2"]
+[pcim_use_case="uc1_associate_device_patient,uc2_disassociate_device_patient,uc4_correct_verified_association,uc5_wrong_association"]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+The Device-Patient Association Manager should place the error code and error
+text listed in this section in ERR-5.1 and ERR-5.2, respectively, of the
+application acknowledgement for a DEV-51 message.
+====
+
+[VERIFICATION]
+====
+Verify by triggering an application-level error at the Manager and inspecting
+ERR-5.1 and ERR-5.2 of the application acknowledgement.
+====
+****
 
 [.text-left]
 NOTE: The definition of the range of error codes available for use by this profile is TBD. It is assumed that error codes will start at the lower limit of the range and be incremented by one as new error codes are added. 
@@ -2711,7 +3246,36 @@ This applies for initial testing but is subject to change before this profile is
 
 A simple commit-level ACK is expected as response to this query, see section B.2 in IHE PCD TF VOL 2.
 
-The results of a successful query results in the manager sending all [DEV-52] messages reporting current device-patient association events followed by ongoing real-time updates to device-patient association events, all filtered according to optional query parameters. If the connection is lost, the manager must continue to try and establish a new connection to the consumer, always sending the current device-patient association events matching the filter once the connection is re-established.
+The results of a successful query results in the manager sending all [DEV-52] messages reporting current device-patient association events followed by ongoing real-time updates to device-patient association events, all filtered according to optional query parameters. The subscription is meant to survive interruptions of the connection between the manager and the consumer.
+
+.PCIM-R0307 {pcim-oid-link-pcim-r0307}
+[pcim_requirement#pcim-r0307]
+[pcim_req_level=shall]
+[pcim_req_type=tech_feature]
+[pcim_actor=dpam]
+[pcim_transaction="DEV-19,DEV-52"]
+[pcim_option=subscription_filtering]
+[pcim_message=ORU_R01]
+[pcim_use_case=uc3_filter_devices_for_patient]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+When the connection to a Device-Patient Association Consumer with an active
+DEV-19 subscription is lost, the Device-Patient Association Manager shall
+continue to try to establish a new connection to the Consumer and, once the
+connection is re-established, shall send DEV-52 messages for all current
+device-patient associations matching the subscription filter.
+====
+
+[VERIFICATION]
+====
+Verify by interrupting the connection to a subscribed Consumer, restoring it,
+and confirming that the Manager reconnects and sends the current matching
+associations as DEV-52 messages.
+====
+****
 
 
 ==== A.2.3.1 MSH Segment
@@ -2788,7 +3352,7 @@ Same as for transaction [PCD-01] in DEV TF-2 Appendix B.1, except that MSH-9 is 
 |===
 
 [.text-left]
-The QueryTag (QPD.2) is used to identify a query instance and therefore must be unique for each query. A query cannot be modified, it must be cancelled and a new query issued, see section A.2.5 for details on cancellation.
+The QueryTag (QPD.2) is used to identify a query instance. A query cannot be modified; changing the filter criteria of a subscription therefore means replacing the query (see section A.2.5 for details on cancellation).
 
 .PCIM-R0303 {pcim-oid-link-pcim-r0303}
 [pcim_requirement#pcim-r0303]
@@ -2814,9 +3378,37 @@ Verify by inspecting QPD.2 values in DEV-19 queries originated by the Consumer.
 ====
 ****
 
+.PCIM-R0308 {pcim-oid-link-pcim-r0308}
+[pcim_requirement#pcim-r0308]
+[pcim_req_level=shall]
+[pcim_req_type=tech_feature]
+[pcim_actor=dpac]
+[pcim_transaction=DEV-19]
+[pcim_option=subscription_filtering]
+[pcim_message="QSB_Q16,QSX_J01"]
+[pcim_segment="QPD-2,QID-1"]
+[pcim_use_case=uc3_filter_devices_for_patient]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+To change the filter criteria of an existing DEV-19 subscription, the
+Device-Patient Association Consumer shall cancel the subscription as specified
+in Section A.2.5 and issue a new query.
+====
+
+[VERIFICATION]
+====
+Verify by changing the filter criteria at the Consumer and confirming that a
+cancellation for the original QueryTag is sent, followed by a new DEV-19 query
+with a new QueryTag.
+====
+****
+
 [.text-left]
 The Query Parameters field (QPD.3) is used to specify "`filtering`" values, so that the query response can be limited to, for example, the records matching a particular Assigned Location (by including a PV1.3.1 specification), a particular device (by adding a Participation Device PRT specification) and so on.
-If multiple specifications are given, the relational conjunction in QSC.4 shall be specified, except for the last one.  For example, a patient location and a device identifier query filter specification will result in the subscription including associations involving both that patient location and device. The relational conjunction is defined as follows: If more than one comparison is to be made to select qualifying rows, a conjunction relates this repetition of the field to the next. The last specification does not need to specify a conjunction, as it is the last one.
+When multiple specifications are given, the relational conjunction in QSC.4 determines how each specification combines with the next. For example, a patient location and a device identifier query filter specification will result in the subscription including associations involving both that patient location and device. The relational conjunction is defined as follows: If more than one comparison is to be made to select qualifying rows, a conjunction relates this repetition of the field to the next. The last specification does not need to specify a conjunction, as it is the last one.
 
 .PCIM-R0304 {pcim-oid-link-pcim-r0304}
 [pcim_requirement#pcim-r0304]
@@ -2862,7 +3454,7 @@ The Device-Patient Association Manager is responsible for executing the search i
 | Field | Description | Type | Optionality | Length | Table | Repetition
 
 | 1
-| Query Priority - Must be set to "I" for immediate
+| Query Priority - Set to "I" for immediate (see PCIM-R0309)
 | ID
 | Required
 | 1
@@ -2878,7 +3470,7 @@ The Device-Patient Association Manager is responsible for executing the search i
 | No
 
 | 3
-| Response Modality - Must be set to "R" for real-time
+| Response Modality - Set to "R" for real-time (see PCIM-R0309)
 | CNE
 | Required
 | 
@@ -2889,8 +3481,34 @@ The Device-Patient Association Manager is responsible for executing the search i
 
 Quantity limited requests are not supported, so RCP-2 Quantity Limited Request value is not used.
 
+.PCIM-R0309 {pcim-oid-link-pcim-r0309}
+[pcim_requirement#pcim-r0309]
+[pcim_req_level=shall]
+[pcim_req_type=message_constraint]
+[pcim_actor=dpac]
+[pcim_transaction=DEV-19]
+[pcim_option=subscription_filtering]
+[pcim_message=QSB_Q16]
+[pcim_segment="RCP-1,RCP-2,RCP-3"]
+[pcim_use_case=uc3_filter_devices_for_patient]
+[pcim_verification_method=test]
+[pcim_verification_level=connectathon]
+****
+[NORMATIVE]
+====
+DEV-19 queries shall value RCP-1 (Query Priority) as `I` and RCP-3 (Response
+Modality) as `R`, and shall not value RCP-2 (Quantity Limited Request).
+====
+
+[VERIFICATION]
+====
+Verify by inspecting RCP-1, RCP-2, and RCP-3 in DEV-19 queries originated by the
+Consumer.
+====
+****
+
 The supported values of RCP-3 Response Modality is R (Real Time).
-The Device-Patient Association Consumer must support receiving a continuous real-time feed of association events and will receive all existing associations when the connection is first established that meet the desired filter specification to get the starting state. After that initial state is received, association records are sent as they arrive at the Device-Patient Association Manager. The Device-Patient Association Consumer can optionally configure (or reconfigure) filter criteria and even cancel the continuing real-time query dynamically.
+The Device-Patient Association Consumer therefore receives a continuous real-time feed of association events. When the connection is first established, it receives all existing associations that meet the desired filter specification to get the starting state. After that initial state is received, association records are sent as they arrive at the Device-Patient Association Manager. The Device-Patient Association Consumer can optionally configure (or reconfigure) filter criteria and even cancel the continuing real-time query dynamically.
 
 .PCIM-R0305 {pcim-oid-link-pcim-r0305}
 [pcim_requirement#pcim-r0305]
@@ -2929,7 +3547,7 @@ See Appendix Section A.3 Example Messages, Example 4.
 Example 1: At 12:00, Nurse Diesel connected patient Spaniel to a continuous physiological monitor with ID MON5588. At 12:30, she records the association on the Critical Care application. As she is an RN and has witnessed and entered the association on the Critical Care system, this is considered a validated association. This message would be sent from the Critical Care system in the role of Association Reporter to the Association Manager. Note that since Nurse Diesel recorded the association 30 minutes after the association occurred, the timestamps for OBR-7 and OBR-8 capture that range of time in the OBR wrapper segment. Additionally, each PRT segment provides specific time for each participant. For the device equipment, when that association occurred and for the initiator Nurse Diesel who validated the association when it was recorded.
 
 ....
-MSH|^~\&|CritCare||AssocMgr||20160726123002||ORU^R01^ORU_R01|12d15a9|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~\&|CritCare||AssocMgr||20160726123002||ORU^R01^ORU_R01|12d15a9|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60001^^^A^PI||Spaniel^C^R^^^^L
 PV1||E|3 WEST ICU^3001^1
 OBR|||15404652|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726120000|20160726123000
@@ -2962,7 +3580,7 @@ MSA|CA|AM52E123
 Example 2: At 16:00, Nurse Ratched connected patient McMurphy to a continuous physiological monitor with ID MON5596.
 She enters his patient ID on the monitor and presses a button causing the association to be asserted.
 ....
-MSH|^~\&|MonitorGateway||AssocMgr||20160726160000||ORU^R01^ORU_R01|12d1574|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~\&|MonitorGateway||AssocMgr||20160726160000||ORU^R01^ORU_R01|12d1574|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60001^^^A^PI||McMurphy^R^P^^^^L
 PV1||E|3 WEST ICU^3001^1
 OBR|||15404697^^132233FFFE445566^EUI-64|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726160000|20160726160000
@@ -2982,7 +3600,7 @@ Example 3:
 A device controller needs an ongoing feed of all devices connected to a patient in a specific room. The controller opens a subscription to the Device-Patient Association Manager to get a filtered device-patient information feed of the relevant data in room 10 of the MICU:
 
 ....
-MSH|^~\&|MonitorGateway||AssocMgr||20160726160000||QSB^Z66^QSB_Q16|12d1579|P|2.6|||AL|NE||8859/1|||IHE_DEV_019^IHE PCD\^1.3.6.1.4.1.19376.1.6.1.19.1^ISO
+MSH|^~\&|MonitorGateway||AssocMgr||20160726160000||QSB^Z66^QSB_Q16|12d1579|P|2.6|||AL|NE||8859/1|||IHE_DEV_019^IHE PCD\^1.3.6.1.4.1.19376.1.6.4.19.1^ISO
 QPD|Q66^Device-Patient Subscription^HL7005|Q0044|PV1.3.1^EQ^MICU^AND|PV1.3.2^EQ^10
 RCP|I||R
 ....
@@ -2990,7 +3608,7 @@ RCP|I||R
 The Device-Patient Association Manager responds by starting a continuous stream of Report Association [DEV-52] messages, starting with message(s) giving the current device
 associations of the patient (which will require the Device-Patient Association Manager to access that information and format it in [DEV-52] form).
 ....
-MSH|^~\&|AssocMgr||AssocConsumer||20160726160000||ORU^R01^ORU_R01|12d1599|P|2.6|||AL|AL|USA||||IHE_DEV_052^IHE PCD^1.3.6.1.4.1.19376.1.6.1.52.1^ISO
+MSH|^~\&|AssocMgr||AssocConsumer||20160726160000||ORU^R01^ORU_R01|12d1599|P|2.6|||AL|AL|USA||||IHE_DEV_052^IHE PCD^1.3.6.1.4.1.19376.1.6.4.52.1^ISO
 PID|||AB60001^^^A^PI||McMurphy^R^P^^^^L
 PV1||E|3 WEST ICU^3001^1
 OBR|||2543241^^020000FFFE000000^EUI-64|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726160000|20160726160000
@@ -3003,7 +3621,7 @@ PRT|3|UC||RO^RO^HL70912|58796^Ratched^N||||3 WEST ICU^3001^1||20160726164500
 To cancel the subscription, the Device-Patient Association Consumer can send the following cancel message:
 
 ....
-MSH|^~\&|MonitorGateway||AssocMgr||20160726168000||QSX^J66^QSX_J01|12d1879|P|2.6|||AL|NE||8859/1|||IHE_DEV_019^IHE PCD^1.3.6.1.4.1.19376.1.6.1.19.1^ISO
+MSH|^~\&|MonitorGateway||AssocMgr||20160726168000||QSX^J66^QSX_J01|12d1879|P|2.6|||AL|NE||8859/1|||IHE_DEV_019^IHE PCD^1.3.6.1.4.1.19376.1.6.4.19.1^ISO
 QID|Q0044|Q66^Device-Patient Subscription^HL7005
 ....
 
@@ -3011,7 +3629,7 @@ Example 4:
 
  At 23:00, Nurse Ratched disconnected patient McMurphy from the physiological monitor previously connected in Example 2. She presses a button and then confirms causing the disassociation to be asserted.
 ....
-MSH|^~\&|MonitorGateway||AssocMgr||20160726230000||ORU^R01^ORU_R01|12d1586|P|2.6|||AL|AL|USA||||IHE_DEV_51^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~\&|MonitorGateway||AssocMgr||20160726230000||ORU^R01^ORU_R01|12d1586|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60001^^^A^PI||McMurphy^R^P^^^^L
 PV1||E|3 WEST ICU^3001^1
 OBR|||15404712^^132233FFFE445566^EUI-64|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726230000|20160726230000|||||||||||||||||||||^15404697&&132233FFFE445566&EUI-64
@@ -3025,7 +3643,7 @@ Example 5:
 Patient record Trauma, Unknown represents a patient of unknown identity who is admitted to the ICU after a vehicle accident. At 06:30, Nurse Diesel connected the patient to a continuous physiological monitor with ID MON6789. At 06:45, she records the association on the Critical Care application. As she is an RN and has witnessed and entered the association in the Critical Care system, this is considered a validated association.
 
 ....
-MSH|^~&|CritCare||AssocMgr||20160726064502||ORU^R01^ORU_R01|94e03d4|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~&|CritCare||AssocMgr||20160726064502||ORU^R01^ORU_R01|94e03d4|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60005^^^A^PI||TRAUMA^UNKNOWN^^^^^L
 PV1||E|3 WEST ICU^3004^1
 OBR|||15404649|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726063000|20160726064500
@@ -3039,7 +3657,7 @@ PRT|2|UC||AUT^AUT^HL70912|58793^Diesel^N||||3 WEST ICU^3004^1||20160726064500
 At 08:00, the patient's identity has been ascertained to be patient Benjamin Davis, who has an existing record in the Critical Care system. Working with Health Information Management, it is determined to be safe to merge the temporary trauma record with the patient's existing permanent patient record. The merge is performed in the Critical Care system, and a correction for the verified association is sent to the device manager containing the updated patient information in PID. A unique identifier for the correction event is sent in OBR-3, and the association identifier that was sent in OBR-3 for the original association message is sent in OBR-29.2. Additionally, the observation status in OBX-11 is sent as "C" to indicate the event is a correction to a verified association.
 
 ....
-MSH|^~&|CritCare||AssocMgr||20160726082502||ORU^R01^ORU_R01|94e05d9|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~&|CritCare||AssocMgr||20160726082502||ORU^R01^ORU_R01|94e05d9|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB40001^^^A^PI||DAVIS^BENJAMIN^C^^^^L
 PV1||E|3 WEST ICU^3004^1
 OBR|||15404649-0001|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726063000|20160726064500|||||||||||||||||||||^15404649
@@ -3055,7 +3673,7 @@ Example 6:
 At 22:00, Nurse Diesel connected patient Harrison to a continuous physiological monitor with ID MON5568. At 22:15, she records the association in the Critical Care application, but she selects MON5569 from the pick list by mistake. As she is an RN and has witnessed and entered the association on the Critical Care system, this is considered a validated association.
 
 ....
-MSH|^~&|CritCare||AssocMgr||20160726221502||ORU^R01^ORU_R01|95e03fa|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~&|CritCare||AssocMgr||20160726221502||ORU^R01^ORU_R01|95e03fa|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60009^^^A^PI||HARRISON^D^F^^^^L
 PV1||E|3 WEST ICU^3002^1
 OBR|||15404852|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726220000|20160726221500
@@ -3069,7 +3687,7 @@ PRT|2|UC||AUT^AUT^HL70912|58793^Diesel^N||||3 WEST ICU^3002^1||20160726221500
 At 22:20, Nurse Diesel notices that the physiological monitor data isn't flowing into the Critical Care system as expected and discovers that the device originally associated with the patient is wrong. She deletes the association for MON5569 from patient Harrison in the Critical Care system, which originates a message to the Device-Patient Association Manager indicating that the previously reported association is wrong. A unique identifier for the deletion event is sent in OBR-3, and the association unique instance identifier that was sent in OBR-3 for the original association is in OBR-29.2. Additionally, the observation status in OBX-11 is sent as "W" to indicate the association is wrong.
 
 ....
-MSH|^~&|CritCare||AssocMgr||20160726222135||ORU^R01^ORU_R01|95e0405|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.1.51.1^ISO
+MSH|^~&|CritCare||AssocMgr||20160726222135||ORU^R01^ORU_R01|95e0405|P|2.6|||AL|AL|USA||||IHE_DEV_051^IHE PCD^1.3.6.1.4.1.19376.1.6.4.51.1^ISO
 PID|||AB60009^^^A^PI||HARRISON^D^F^^^^L
 PV1||E|3 WEST ICU^3002^1
 OBR|||15404852-0001|69136^MDC_OBS_ASSOCIATION_PATIENT_DEVICE^MDC|||20160726222000|20160726222000|||||||||||||||||||||^15404852
